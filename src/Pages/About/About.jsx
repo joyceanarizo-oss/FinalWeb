@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react"
 import axios from "axios"
 import Cards from "../../Components/Cards"
@@ -7,6 +6,8 @@ import usePagination from "../../Components/usePagination"
 
 function About() {
   const [data, setData] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
 
   // PAGINATION
   const {
@@ -18,6 +19,9 @@ function About() {
 
   const fetchData = async () => {
     try {
+      setLoading(true)
+      setError("")
+
       const response = await axios.get(
         "https://pokeapi.co/api/v2/pokemon?limit=20"
       )
@@ -35,6 +39,9 @@ function About() {
       setData(pokemonData)
     } catch (error) {
       console.error("Pokemon API Error:", error)
+      setError("Failed to load Pokemon. Please try again.")
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -46,13 +53,23 @@ function About() {
     <>
       <h1>Pokemon Page</h1>
 
-      <Cards dragonballData={currentData} />
+      {loading ? (
+        <p>Loading Pokemon...</p>
+      ) : error ? (
+        <p>{error}</p>
+      ) : data.length === 0 ? (
+        <p>No Pokemon available.</p>
+      ) : (
+        <>
+          <Cards dragonballData={currentData} />
 
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setCurrentPage}
-      />
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
+      )}
     </>
   )
 }

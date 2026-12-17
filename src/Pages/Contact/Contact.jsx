@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react"
 import axios from "axios"
 import Cards from "../../Components/Cards"
@@ -6,10 +5,15 @@ import Cards from "../../Components/Cards"
 function Contact() {
   const [data, setData] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
   const itemsPerPage = 5
 
   const fetchData = async () => {
     try {
+      setLoading(true)
+      setError("")
+
       const response = await axios.get(
         "https://dattebayo-api.onrender.com/characters?page=1&limit=20"
       )
@@ -34,6 +38,9 @@ function Contact() {
       setData(updatedData)
     } catch (error) {
       console.error("Naruto API Error:", error)
+      setError("Failed to load Naruto characters. Please try again.")
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -49,25 +56,35 @@ function Contact() {
     <>
       <h1>Naruto Page</h1>
 
-      <Cards dragonballData={currentData} />
+      {loading ? (
+        <p>Loading Naruto characters...</p>
+      ) : error ? (
+        <p>{error}</p>
+      ) : data.length === 0 ? (
+        <p>No Naruto characters available.</p>
+      ) : (
+        <>
+          <Cards dragonballData={currentData} />
 
-      <div className="pagination">
-        <button
-          onClick={() => setCurrentPage(currentPage - 1)}
-          disabled={currentPage === 1}
-        >
-          Previous
-        </button>
+          <div className="pagination">
+            <button
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
 
-        <span>Page {currentPage} of {totalPages}</span>
+            <span>Page {currentPage} of {totalPages}</span>
 
-        <button
-          onClick={() => setCurrentPage(currentPage + 1)}
-          disabled={currentPage === totalPages || totalPages === 0}
-        >
-          Next
-        </button>
-      </div>
+            <button
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={currentPage === totalPages || totalPages === 0}
+            >
+              Next
+            </button>
+          </div>
+        </>
+      )}
     </>
   )
 }
